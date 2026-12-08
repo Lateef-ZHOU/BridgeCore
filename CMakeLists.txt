@@ -10,7 +10,7 @@ set(HANDLECORE_WITH_SERIAL ON CACHE BOOL "Serial transport" FORCE)
 set(HANDLECORE_WITH_PCAP ON CACHE BOOL "Ethernet UDP transport" FORCE)
 FetchContent_Declare(lidar_handle_core
     GIT_REPOSITORY https://github.com/Lateef-ZHOU/HandleCore.git
-    GIT_TAG 113523f3a40ad2dc7c417d01326688b5bd79a51b)
+    GIT_TAG eae1e3cf1a4908cebc8ecf873c5adec7cb8b54d7)
 # Only use each residence's protocol headers, not its UI/business build.
 FetchContent_Declare(sqaf
     GIT_REPOSITORY https://github.com/Lateef-ZHOU/SqafDevice.git

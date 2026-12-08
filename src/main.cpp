@@ -167,6 +167,7 @@ int main(int argc, char **argv)
     const int maxPayload = std::min(found->mtu - 28, 65507);
     if (type == "cdl5Device") {
         if (maxPayload < Cdl5::ChunkBytes) return reject("Interface MTU cannot carry a 1024-byte CDL5 chunk");
+        udp.resolvePeerBeforeUdp = udp.deviceMAC.isNull();
         return run<Cdl5DmaHandle>(app, Cdl5DmaHandle::parameters(parser.value("dma-device").toStdString()), udp, maxPayload);
     }
     if (type == "sqafDevice")

@@ -42,7 +42,7 @@ CDL5 DMA 采集端（默认 DMA 路径为 /dev/cdl5_dma_proxy，可用 --dma-dev
   --dst 192.168.1.102 --dstPort 55200
 ```
 
-CDL5 可选用 `--dstMac` 指定上位机网卡的 MAC。省略时沿用 Pcap 的发包时探测，ARP 未完成期间首个 DMA 帧可能丢包。CDL5 不接受 `--serialport`。`--list-serialdevice` 只列串口型号，`--help` 列全部接入类型。接口 MTU 必须容纳 1024 字节 UDP 载荷。
+CDL5 可选用 `--dstMac` 指定上位机网卡的 MAC。省略时，Pcap 打开后主动发一次 ARP，解析完成之前不交付业务 UDP。CDL5 不接受 `--serialport`。`--list-serialdevice` 只列串口型号，`--help` 列全部接入类型。接口 MTU 必须容纳 1024 字节 UDP 载荷。
 
 板端需要匹配的 DMA 代理驱动、/dev/mem 和访问权限，并且只允许一个采集程序占用 DMA；部署时需先停旧采集服务及其监控。激光器与 CDL5 的独立服务、开机顺序和镜像归属见 [PetaLinux 部署说明](deploy/petalinux/README.md)，实际验证范围见 VALIDATION。
 

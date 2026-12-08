@@ -22,7 +22,7 @@
 
 激光器固定 `/dev/serial/by-path/platform-xhci-hcd.0.auto-usb-0:1.4:1.0-port0`，启动时解析到实际 tty；不依赖 ttyUSB 编号、不探测其他串口。设备换插口需修改配置。激光器目标 MAC 通过 ARP 取得。
 
-CDL5 的 `DESTINATION_MAC` 为可选配置。留空或省略时交由 Pcap 通过 ARP 解析上位机地址，现有 Pcap 到首次发包时才探测，首个 DMA 帧可能丢包。显式配置时填写上位机采集网卡的单播 MAC。Bridge 按 Handle 的 1024 字节、32 字节对齐块直接转发。帧长由 FPGA 活动寄存器取得。
+CDL5 的 `DESTINATION_MAC` 为可选配置。留空或省略时，Pcap 打开后主动通过 ARP 解析上位机地址，解析成功后才交付业务 UDP。上位机新建连接时，板端先从匹配的 ARP 请求学习，再回复。板端单独重启时，早到的 START 可能被丢弃，3.3.0 会在累积时间加 5 秒后重发。一直收不到有效 ARP 时服务保持监听，日志会报告对端未解析。显式配置时填写上位机采集网卡的单播 MAC。Bridge 按 Handle 的 1024 字节、32 字节对齐块直接转发。帧长由 FPGA 活动寄存器取得。
 
 ## 操作
 
