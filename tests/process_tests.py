@@ -16,8 +16,18 @@ if not interface:
     sys.exit(77)
 iface, src = interface[0], interface[1].split(",")[0]
 # Pcap uses an explicit packet source address independent of the system's IPv4 configuration.
-base = [exe, "run", "--serialport", "/test-only", "--iface", iface, "--src", "192.0.2.123",
-        "--srcPort", "2000", "--dst", "192.0.2.2", "--dstPort", "2001"]
+network = ["--iface", iface, "--src", "192.0.2.123", "--srcPort", "2000", "--dst", "192.0.2.2", "--dstPort", "2001"]
+base = [exe, "run", "--serialport", "/test-only", *network]
+dma = [exe, "run", "--device", "cdl5Device", *network]
+# The injected failure marks the point after CLI validation and before any device opens.
+for mac in (None, "02:00:00:00:00:02", "", "invalid", "00:00:00:00:00:00", "ff:ff:ff:ff:ff:ff", "01:00:5e:00:00:01"):
+    args = dma if mac is None else [*dma, "--dstMac", mac]
+    result = subprocess.run(args, env={**os.environ, "BRIDGE_TEST_SIGNALFD_FAIL": "1"},
+                            capture_output=True, text=True, timeout=4)
+    if mac in (None, "02:00:00:00:00:02"):
+        assert result.returncode == 1 and "Cannot create exit signal descriptor" in result.stderr, (mac, result.stderr)
+    else:
+        assert result.returncode == 2 and "Invalid --dstMac unicast MAC" in result.stderr, (mac, result.stderr)
 for failure, message, error in (
         ("BRIDGE_TEST_GETIFADDRS_FAIL", "Cannot enumerate local interface addresses (getifaddrs)", errno.ENOMEM),
         ("BRIDGE_TEST_SOCKET_FAIL", "Cannot create interface MTU query socket", errno.EMFILE),
@@ -99,4 +109,4 @@ for device in ("whlsDevice", "sqafDevice"):
                                 capture_output=True, text=True, timeout=4)
         assert result.returncode == 1, (device, failure, result.stderr)
         assert "all transport resources released" in result.stderr
-print("32 process checks passed: explicit interface with unassigned source IPv4; diagnostics, both devices, exit signals, read recovery, signal setup and initial open failure")
+print("Process checks passed: optional CDL5 MAC, interface diagnostics, exit signals, read recovery, signal setup and initial open failure")

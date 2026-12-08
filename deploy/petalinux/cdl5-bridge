@@ -24,15 +24,19 @@ running() {
 start() {
     if running; then echo "cdl5-bridge running pid=$PID"; return 0; fi
     [ -x "$APP" ] && [ -r "$CONFIG" ] || { echo "Missing bridge or configuration" >&2; return 1; }
+    DESTINATION_MAC=
     . "$CONFIG"
     [ -c "$DMA_DEVICE" ] || { echo "DMA device missing: $DMA_DEVICE" >&2; return 1; }
     # S11 performs the existing ADC coupling initialization. End its supervisor and
     # acquisition process before handing exclusive DMA ownership to this instance.
     /etc/init.d/cdl33-service stop || return 1
-    nohup "$APP" run --device cdl5Device --dma-device "$DMA_DEVICE" \
+    set -- run --device cdl5Device --dma-device "$DMA_DEVICE" \
         --iface "$INTERFACE" --src "$SOURCE_IP" --srcPort "$SOURCE_PORT" \
-        --dst "$DESTINATION_IP" --dstPort "$DESTINATION_PORT" --dstMac "$DESTINATION_MAC" \
-        </dev/null >>"$LOG" 2>&1 &
+        --dst "$DESTINATION_IP" --dstPort "$DESTINATION_PORT"
+    if [ -n "${DESTINATION_MAC:-}" ]; then
+        set -- "$@" --dstMac "$DESTINATION_MAC"
+    fi
+    nohup "$APP" "$@" </dev/null >>"$LOG" 2>&1 &
     echo $! >"$PIDFILE"
     sleep 1
     if running; then echo "cdl5-bridge started pid=$PID; log=$LOG"; return 0; fi

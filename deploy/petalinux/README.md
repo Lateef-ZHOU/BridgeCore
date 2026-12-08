@@ -22,7 +22,7 @@
 
 激光器固定 `/dev/serial/by-path/platform-xhci-hcd.0.auto-usb-0:1.4:1.0-port0`，启动时解析到实际 tty；不依赖 ttyUSB 编号、不探测其他串口。设备换插口需修改配置。激光器目标 MAC 通过 ARP 取得。
 
-CDL5 的 `DESTINATION_MAC=14:4f:d7:c7:d0:8c` 是本轮 Windows“以太网 6”的实际 MAC。更换上位机网卡时需一起修改。DMA 突发强制指定 MAC，避免现有 ARP 等待槽只留最后一包而丢掉首帧；Bridge 不增加分片头，按 Handle 的 1024 字节/32 字节对齐块直接转发。帧长由 FPGA 活动寄存器取得，桥接服务不固化 4 kHz/5 kHz/10 kHz 尺寸。
+CDL5 的 `DESTINATION_MAC` 为可选配置。留空或省略时交由 Pcap 通过 ARP 解析上位机地址，现有 Pcap 到首次发包时才探测，首个 DMA 帧可能丢包。显式配置时填写上位机采集网卡的单播 MAC。Bridge 按 Handle 的 1024 字节、32 字节对齐块直接转发。帧长由 FPGA 活动寄存器取得。
 
 ## 操作
 

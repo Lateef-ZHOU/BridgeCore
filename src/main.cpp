@@ -84,7 +84,7 @@ int main(int argc, char **argv)
         {"device", "sqafDevice, whlsDevice or cdl5Device", "type"},
         {"serialport", "Serial port, e.g. /dev/ttyUSB0", "path"},
         {"dma-device", "DMA proxy path (cdl5Device only)", "path", "/dev/cdl5_dma_proxy"},
-        {"dstMac", "Peer MAC; required for DMA bursts to avoid ARP pending-packet loss", "MAC"},
+        {"dstMac", "Optional peer unicast MAC for initial packet delivery", "MAC"},
         {"iface", "Ethernet interface name from --list-iface, e.g. eth0", "name"},
         {"src", "Source IPv4 in packets (need not be configured on --iface)", "IPv4"},
         {"srcPort", "Local UDP port", "port"},
@@ -131,7 +131,6 @@ int main(int argc, char **argv)
     if (type != "sqafDevice" && type != "whlsDevice" && type != "cdl5Device") return reject("Unsupported --device");
     if (type == "cdl5Device") {
         if (parser.isSet("serialport")) return reject("cdl5Device does not use --serialport");
-        if (!parser.isSet("dstMac")) return reject("cdl5Device requires --dstMac for burst delivery");
     } else {
         if (parser.value("serialport").isEmpty()) return reject("Missing --serialport");
         if (parser.isSet("dma-device")) return reject("--dma-device is only for cdl5Device");

@@ -1,2 +1,4 @@
 deploy/petalinux/laser-bridge text eol=lf
 deploy/petalinux/laser.conf text eol=lf
+deploy/petalinux/cdl5-bridge text eol=lf
+deploy/petalinux/cdl5.conf text eol=lf

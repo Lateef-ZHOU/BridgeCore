@@ -32,18 +32,17 @@ ctest --test-dir BridgeCore/build --output-on-failure
   --dst 192.168.1.10 --dstPort 57568
 ```
 
-将示例地址换成实际配置。`--iface` 必填，使用 `--list-iface` 列出的接口名选择网卡。`--src` 是 Pcap 所组以太帧中的源 IPv4，不要求配置在该网卡的系统网络栈中，也不修改系统网络配置；枚举中的 IPv4 仅供查看。程序检查地址格式、端口和网卡 MTU。对端应处于同一以太网，程序不做路由/网关选择；未给 --dstMac 时直接向 --dst 发 ARP，给出时使用指定 MAC。
+将示例地址换成实际配置。`--iface` 必填，使用 `--list-iface` 列出的接口名选择网卡。`--src` 是 Pcap 所组以太帧中的源 IPv4，不要求配置在该网卡的系统网络栈中，也不修改系统网络配置；枚举中的 IPv4 仅供查看。程序检查地址格式、端口和网卡 MTU。对端应处于同一以太网，程序不做路由或网关选择。省略 `--dstMac` 时由 Pcap 在发包时通过 ARP 解析 `--dst`。指定时使用该单播地址作为初始目标 MAC。
 
 CDL5 DMA 采集端（默认 DMA 路径为 /dev/cdl5_dma_proxy，可用 --dma-device 改写）：
 
 ```sh
 ./BridgeCore/build/bridge run --device cdl5Device \
   --iface eth0 --src 192.168.1.11 --srcPort 55200 \
-  --dst 192.168.1.102 --dstPort 55200 \
-  --dstMac <Windows选中网卡的MAC>
+  --dst 192.168.1.102 --dstPort 55200
 ```
 
-将最后的占位符替换成实际 MAC，例如 02:11:22:33:44:55，不保留尖括号。DMA 突发强制指定 MAC：现有 Pcap 的 ARP 等待槽只保留最后一包，不能让首帧数千包等待 ARP。CDL5 不接受 --serialport，--list-serialdevice 仍只列串口型号，--help 列全部接入类型。接口 MTU 必须容纳 1024 字节 UDP 载荷。
+CDL5 可选用 `--dstMac` 指定上位机网卡的 MAC。省略时沿用 Pcap 的发包时探测，ARP 未完成期间首个 DMA 帧可能丢包。CDL5 不接受 `--serialport`。`--list-serialdevice` 只列串口型号，`--help` 列全部接入类型。接口 MTU 必须容纳 1024 字节 UDP 载荷。
 
 板端需要匹配的 DMA 代理驱动、/dev/mem 和访问权限，并且只允许一个采集程序占用 DMA；部署时需先停旧采集服务及其监控。激光器与 CDL5 的独立服务、开机顺序和镜像归属见 [PetaLinux 部署说明](deploy/petalinux/README.md)，实际验证范围见 VALIDATION。
 
